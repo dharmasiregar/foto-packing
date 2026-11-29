@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Foto Packing — Admin (Cari & Kalender)</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-pintu="admin" class="lay-web">
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="view">
+  <div class="login-card">
+    <div class="logo">📦</div>
+    <h1>Foto Packing</h1>
+    <p class="sub">Masuk dengan email karyawan masing-masing</p>
+    <label>Email
+      <input id="loginEmail" type="email" autocomplete="username" placeholder="nama@kantor.id">
+    </label>
+    <label>Kata Sandi
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <button id="btnLogin" class="btn primary big">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="appView" class="view hidden">
+  <header class="topbar">
+    <div class="brand">📦 Foto Packing — Admin</div>
+    <div class="userbox">
+      <span id="userEmail"></span>
+      <button id="btnLogout" class="btn small ghost">Keluar</button>
+    </div>
+  </header>
+
+  <main id="bukanAdmin" class="panel hidden">
+    <div class="card center">
+      <h2>🔒 Khusus Admin</h2>
+      <p class="hint">Akun ini bukan admin, jadi pintu web tidak bisa dibuka.<br>Buat foto packing, pakai <b>link karyawan</b> ya.</p>
+    </div>
+  </main>
+
+  <!-- ===== MODE WEB: CARI & KALENDER ===== -->
+  <main id="cariView" class="panel hidden">
+    <div class="stat-strip stats-3">
+      <button class="stat" id="statBtnHari"><span id="stHariIni">0</span><small>📸 order hari ini</small></button>
+      <button class="stat" id="statBtnBulan"><span id="statBulan">0</span><small>order bulan ini</small></button>
+      <button class="stat" id="statBtnFoto"><span id="statFoto">0</span><small>total foto tersimpan</small></button>
+    </div>
+
+    <div class="card card-cari">
+      <h2>🔍 Cari Order</h2>
+      <div class="searchrow">
+        <input id="qCari" type="search" placeholder="Ketik 4 kode terakhir nomor pesanan…">
+        <button id="btnCari" class="btn primary">Cari</button>
+      </div>
+      <p class="hint">💡 Cukup ketik <b>4 kode terakhir</b> nomor pesanan — nggak perlu ngetik lengkap. Hasil muncul sambil mengetik.</p>
+      <div id="hasilCari" class="results"></div>
+      <div id="hariList" class="results"></div>
+    </div>
+
+    <div class="card card-kal">
+      <button id="calToggle" class="cal-toggle" title="Buka kalender">
+        <span class="cal-ico">📅</span>
+        <span class="cal-toggle-text">Kalender</span>
+        <span id="calChevron" class="cal-chevron">▾ buka</span>
+      </button>
+      <div id="calBody" class="hidden">
+        <div class="calhead">
+          <button id="calPrev" class="btn small">◀</button>
+          <strong id="calTitle"></strong>
+          <button id="calNext" class="btn small">▶</button>
+          <button id="calToday" class="btn small primary">Hari Ini</button>
+        </div>
+        <div id="kalender" class="calendar"></div>
+      </div>
+    </div>
+
+    <div class="card card-rekap">
+      <h2 id="rekapJudul">📊 Hitungan Packing per Karyawan</h2>
+      <div class="rentang">
+        <label>Dari tanggal <input type="date" id="rkDari"></label>
+        <label>Sampai tanggal <input type="date" id="rkSampai"></label>
+        <button id="btnRentang" class="ghost">🔢 Hitung</button>
+      </div>
+      <div id="rekapKaryawan"></div>
+    </div>
+  </main>
+
+</section>
+
+<!-- ============ PILIH SUMBER FOTO ============ -->
+<div id="chooser" class="chooser hidden">
+  <div class="chooser-card">
+    <p><b>Tambah foto dari mana?</b></p>
+    <button class="btn primary big" id="pilihKamera">📷 Ambil Foto</button>
+    <button class="btn big" id="pilihGaleri">🖼️ Dari Galeri</button>
+    <button class="btn ghost big" id="pilihBatal">Batal</button>
+  </div>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div id="lightbox" class="lightbox hidden">
+  <div class="lb-bar">
+    <span id="lbTitle"></span>
+    <span class="lb-actions">
+      <button id="lbPrev" class="btn small" title="Foto sebelumnya">◀</button>
+      <button id="lbNext" class="btn small" title="Foto berikutnya">▶</button>
+      <button id="lbZoomOut" class="btn small">−</button>
+      <button id="lbZoomIn" class="btn small">+</button>
+      <button id="lbUnduh" class="btn small primary">⬇️ Unduh</button>
+      <button id="lbTutup" class="btn small">✕</button>
+    </span>
+  </div>
+  <div class="lb-stage"><img id="lbImg" alt="foto order"></div>
+</div>
+
+<input id="filePicker" type="file" accept="image/*" class="hidden">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

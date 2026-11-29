@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Foto Packing — Bukti Packing Online</title>
+<meta name="theme-color" content="#0f766e">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-pintu="packing">
+
+<!-- ============ LOGIN ============ -->
+<section id="loginView" class="view">
+  <div class="login-card">
+    <div class="logo">📦</div>
+    <h1>Foto Packing</h1>
+    <p class="sub">Masuk dengan email karyawan masing-masing</p>
+    <label>Email
+      <input id="loginEmail" type="email" autocomplete="username" placeholder="nama@kantor.id">
+    </label>
+    <label>Kata Sandi
+      <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••">
+    </label>
+    <button id="btnLogin" class="btn primary big">Masuk</button>
+    <p id="loginError" class="error"></p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="appView" class="view hidden">
+  <header class="topbar">
+    <div class="brand">📦 Foto Packing</div>
+    <div class="userbox">
+      <span id="userEmail"></span>
+      <button id="btnLogout" class="btn small ghost">Keluar</button>
+    </div>
+  </header>
+
+  <!-- ===== MODE HP: PACKING ===== -->
+  <main id="packingView" class="panel">
+    <div class="stat-strip">
+      <div class="stat"><span id="statHariIni">0</span><small>order hari ini (saya)</small></div>
+      <div class="stat"><span id="statSemuaHariIni">0</span><small>order hari ini (semua)</small></div>
+    </div>
+
+    <div class="card">
+      <h2>📸 Foto Pesanan / Barang</h2>
+      <p class="hint">Foto <b>pertama</b> = label pesanan — nomor pesanan terbaca otomatis dari situ. Foto berikutnya = barang. Ketuk kotak untuk ambil foto / pilih dari galeri; ketuk <b>+</b> buat tambah foto. Salah foto? Ketuk foto yang sudah terisi buat <b>ganti</b>, atau <b>✕</b> buat hapus.</p>
+      <div class="slot-strip" id="slotStrip"></div>
+      <div class="fields">
+        <label>Nomor Pesanan
+          <input id="fNomor" type="text" placeholder="terisi otomatis dari foto label">
+        </label>
+      </div>
+      <details id="ocrBox" class="hidden"><summary>Teks hasil bacaan label</summary><pre id="ocrText"></pre></details>
+    </div>
+
+    <button id="btnSimpan" class="btn primary big sticky">💾 SIMPAN — kirim ke cloud</button>
+    <p id="simpanStatus" class="status"></p>
+    <p class="hint center">Foto langsung tersimpan online — tidak masuk galeri HP.</p>
+
+    <div class="card">
+      <div class="order-saya-head">
+        <h2>📸 Foto Orderan Saya — Hari Ini</h2>
+        <div class="order-saya-count"><b id="sayaOrder">0</b> pesanan • <b id="sayaFoto">0</b> foto</div>
+      </div>
+      <div id="orderSayaList" class="results"></div>
+    </div>
+  </main>
+
+</section>
+
+<!-- ============ PILIH SUMBER FOTO ============ -->
+<div id="chooser" class="chooser hidden">
+  <div class="chooser-card">
+    <p><b>Tambah foto dari mana?</b></p>
+    <button class="btn primary big" id="pilihKamera">📷 Ambil Foto</button>
+    <button class="btn big" id="pilihGaleri">🖼️ Dari Galeri</button>
+    <button class="btn ghost big" id="pilihBatal">Batal</button>
+  </div>
+</div>
+
+<!-- ============ LIGHTBOX ============ -->
+<div id="lightbox" class="lightbox hidden">
+  <div class="lb-bar">
+    <span id="lbTitle"></span>
+    <span class="lb-actions">
+      <button id="lbPrev" class="btn small" title="Foto sebelumnya">◀</button>
+      <button id="lbNext" class="btn small" title="Foto berikutnya">▶</button>
+      <button id="lbZoomOut" class="btn small">−</button>
+      <button id="lbZoomIn" class="btn small">+</button>
+      <button id="lbUnduh" class="btn small primary">⬇️ Unduh</button>
+      <button id="lbTutup" class="btn small">✕</button>
+    </span>
+  </div>
+  <div class="lb-stage"><img id="lbImg" alt="foto order"></div>
+</div>
+
+<input id="filePicker" type="file" accept="image/*" class="hidden">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
