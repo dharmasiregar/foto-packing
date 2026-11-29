@@ -230,6 +230,18 @@ on("btnSimpan", "click", async () => {
   if (fotoList.length < 1) return alert("Foto label (foto pertama) dulu ya.");
   if (fotoList.length < 2) return alert("Foto barang (foto kedua) dulu ya.");
   if (!nomor) return alert("Nomor pesanan masih kosong — foto label yang jelas atau ketik manual.");
+  // cek nomor kembar — peringatan dulu, karyawan yang mutusin (pilihan B, 29 Nov 2026)
+  // peringatan nampilin SEMUA yang pernah foto nomor ini (email siapa pun)
+  const { data: kembar } = await sb.from("orders")
+    .select("karyawan_email, created_at")
+    .eq("nomor_pesanan", nomor)
+    .order("created_at", { ascending: true })
+    .limit(10);
+  if (kembar && kembar.length) {
+    const daftar = kembar.map((k) => "• " + k.karyawan_email + " (" +
+      new Date(k.created_at).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + ")").join("\n");
+    if (!confirm("⚠️ Nomor pesanan ini SUDAH pernah disimpan oleh:\n" + daftar + "\n\nTetap simpan lagi?")) return;
+  }
   const btn = $("btnSimpan");
   btn.disabled = true;
   $("simpanStatus").textContent = "⏳ Mengirim ke cloud…";
