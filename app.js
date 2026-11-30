@@ -29,11 +29,11 @@ function awalHari(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; 
 function jenisKe(i) { return i === 0 ? "label" : i === 1 ? "barang" : "tambahan"; }
 function namaJenis(i) { return i === 0 ? "🏷️ Label" : i === 1 ? "📦 Barang" : "➕ Foto Tambahan"; }
 
-// Kompres foto sebelum unggah: label maks 2000px (tulisan tetap tajam),
-// lainnya 1600px, JPEG.
+// Kompres foto sebelum unggah: label maks 2000px (tulisan tetap tajam buat OCR),
+// lainnya 1400px q0.78 (cukup jelas buat bukti, kirimnya jauh lebih ringan).
 async function perkecil(file, jenis) {
-  const maks = jenis === "label" ? 2000 : 1600;
-  const kualitas = jenis === "label" ? 0.88 : 0.82;
+  const maks = jenis === "label" ? 2000 : 1400;
+  const kualitas = jenis === "label" ? 0.88 : 0.78;
   const bmp = await createImageBitmap(file);
   const skala = Math.min(1, maks / Math.max(bmp.width, bmp.height));
   if (skala >= 1 && file.type === "image/jpeg") return file;
@@ -206,10 +206,35 @@ async function bacaLabel(blob) {
 function tebakIsiLabel(teks) {
   const baris = teks.split(/\n+/).map((s) => s.trim()).filter(Boolean);
   const gabung = baris.join(" ");
-  const resi = (gabung.match(/\b\d{10,20}\b/) || [null])[0];
-  const token = gabung.split(/[^A-Za-z0-9-]+/).filter((t) => t.length >= 8 && /[A-Za-z]/.test(t) && /\d/.test(t));
-  token.sort((a, b) => b.length - a.length);
-  const nomor = token[0] || null;
+  // rapatkan grup angka yang kepisah spasi ("5874 5710 6363" -> "587457106363")
+  const rapat = (s) => { let p; do { p = s; s = s.replace(/(\d)\s+(\d)/g, "$1$2"); } while (s !== p); return s; };
+  const ambilDari = (s) => {
+    const m = rapat(s).match(/\d{12,20}|[A-Za-z0-9][A-Za-z0-9-]{7,}/);
+    if (!m) return null;
+    const v = m[0].replace(/[^A-Za-z0-9]/g, "");
+    return v.length >= 8 ? v : null;
+  };
+  let nomor = null;
+  // 1) jangkar kata kunci label: "No. Pesanan ...", "No. Order ...", "Order ID ..."
+  for (const sumber of [...baris, gabung]) {
+    const idx = sumber.search(/no\.?\s*(pesanan|order)|order\s*id|id\s*pesanan/i);
+    if (idx >= 0) {
+      nomor = ambilDari(sumber.slice(idx).replace(/^(no\.?\s*(pesanan|order)|order\s*id|id\s*pesanan)\s*[:#]?/i, ""));
+      if (nomor) break;
+    }
+  }
+  // 2) deret angka murni terpanjang (nomor marketplace: TikTok 18 digit, dll.)
+  if (!nomor) {
+    let terbaik = "";
+    for (const run of (rapat(gabung).match(/\d{12,20}/g) || [])) if (run.length > terbaik.length) terbaik = run;
+    if (terbaik) nomor = terbaik;
+  }
+  // 3) kode alfanumerik ala kurir (huruf+angka, mis. JNE 261128G611COVG)
+  if (!nomor) {
+    const token = gabung.split(/[^A-Za-z0-9-]+/).filter((t) => t.length >= 8 && /[A-Za-z]/.test(t) && /\d/.test(t));
+    token.sort((a, b) => b.length - a.length);
+    nomor = token[0] || null;
+  }
   let pembeli = null;
   for (let i = 0; i < baris.length; i++) {
     if (/penerima|kepada|nama/i.test(baris[i])) {
@@ -221,7 +246,7 @@ function tebakIsiLabel(teks) {
   if (!pembeli) {
     pembeli = baris.find((b) => /^[A-Za-z][A-Za-z .']{4,40}$/.test(b) && !/indonesia|jakarta|kec\.|kel\.|jl\.|jalan/i.test(b)) || null;
   }
-  return { nomor, resi, pembeli };
+  return { nomor, pembeli };
 }
 
 // ---------- simpan ----------
@@ -263,10 +288,10 @@ on("btnSimpan", "click", async () => {
       if (!r.ok) throw new Error(j.error || "unggah gagal");
       return j;
     };
-    let orderId = null;
-    for (let i = 0; i < fotoList.length; i++) {
-      const hasil = await kirim(jenisKe(i), fotoList[i].blob, orderId);
-      if (!orderId) orderId = hasil.order_id;
+    // foto pertama dulu (bikin order), sisanya dikirim BERSAMAAN biar cepat
+    const pertama = await kirim(jenisKe(0), fotoList[0].blob, null);
+    if (fotoList.length > 1) {
+      await Promise.all(fotoList.slice(1).map((f, i) => kirim(jenisKe(i + 1), f.blob, pertama.order_id)));
     }
     $("simpanStatus").textContent = "✅ Tersimpan online! Order " + nomor + " — foto tidak masuk galeri HP.";
     fotoList.length = 0;
