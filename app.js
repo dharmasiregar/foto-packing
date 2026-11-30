@@ -29,11 +29,11 @@ function awalHari(d) { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; 
 function jenisKe(i) { return i === 0 ? "label" : i === 1 ? "barang" : "tambahan"; }
 function namaJenis(i) { return i === 0 ? "🏷️ Label" : i === 1 ? "📦 Barang" : "➕ Foto Tambahan"; }
 
-// Kompres foto sebelum unggah: label maks 2000px (tulisan tetap tajam buat OCR),
-// lainnya 1400px q0.78 (cukup jelas buat bukti, kirimnya jauh lebih ringan).
+// Kompres foto sebelum unggah: label maks 1700px q0.85 (tetap terbaca OCR,
+// berkasnya jauh lebih ringan buat dikirim), lainnya 1400px q0.78.
 async function perkecil(file, jenis) {
-  const maks = jenis === "label" ? 2000 : 1400;
-  const kualitas = jenis === "label" ? 0.88 : 0.78;
+  const maks = jenis === "label" ? 1700 : 1400;
+  const kualitas = jenis === "label" ? 0.85 : 0.78;
   const bmp = await createImageBitmap(file);
   const skala = Math.min(1, maks / Math.max(bmp.width, bmp.height));
   if (skala >= 1 && file.type === "image/jpeg") return file;
@@ -289,9 +289,14 @@ on("btnSimpan", "click", async () => {
       return j;
     };
     // foto pertama dulu (bikin order), sisanya dikirim BERSAMAAN biar cepat
+    let terkirim = 0;
+    const totalFoto = fotoList.length;
+    const catat = () => { terkirim++; $("simpanStatus").textContent = "⏳ Mengirim ke cloud… " + terkirim + "/" + totalFoto + " foto terkirim"; };
+    $("simpanStatus").textContent = "⏳ Mengirim ke cloud… 0/" + totalFoto + " foto terkirim";
     const pertama = await kirim(jenisKe(0), fotoList[0].blob, null);
+    catat();
     if (fotoList.length > 1) {
-      await Promise.all(fotoList.slice(1).map((f, i) => kirim(jenisKe(i + 1), f.blob, pertama.order_id)));
+      await Promise.all(fotoList.slice(1).map(async (f, i) => { await kirim(jenisKe(i + 1), f.blob, pertama.order_id); catat(); }));
     }
     $("simpanStatus").textContent = "✅ Tersimpan online! Order " + nomor + " — foto tidak masuk galeri HP.";
     fotoList.length = 0;
